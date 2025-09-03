@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>McVisor Pitch Deck</title>
+  <style>
+    :root{
+      /* Consulting-style palette (restrained, high contrast) */
+      --primary:#123B5D;   /* deep consulting blue */
+      --secondary:#0F8B8D; /* teal accent (sparingly) */
+      --accent:#E76F51;    /* coral accent for emphasis only */
+      --dark:#0D1B2A;      /* near-black */
+      --mid:#6C757D;       /* neutral gray */
+      --line:#E6E9ED;      /* hairline gray */
+      --light:#F5F7FA;     /* page light */
+      --bg:#ffffff;
+
+      --slide-padding: clamp(18px, 3vw, 48px);
+      --title-size: clamp(28px, 4.2vw, 44px);
+      --h2-size: clamp(18px, 2.4vw, 26px);
+      --body-size: clamp(14px, 1.6vw, 19px);
+      --small-size: clamp(11px, 1.2vw, 13px);
+      --radius: 12px;
+    }
+
+    /* Reset + base */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Inter, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--dark);
+      background:var(--bg);
+      overflow:hidden; /* deck controls paging */
+      -webkit-font-smoothing: antialiased;
+    }
+    a{color:inherit; text-decoration:none}
+
+    /* Deck layout */
+    .deck{
+      position:relative;
+      width:100vw;
+      height:100vh;
+      background:
+        linear-gradient(180deg, var(--light), #fff 58%);
+    }
+
+    .slide{
+      position:absolute;
+      inset:0;
+      padding:var(--slide-padding);
+      display:grid;
+      grid-template-rows: auto auto 1fr;
+      gap: clamp(8px, 2vh, 18px);
+      opacity:0;
+      transform: translateX(18px);
+      pointer-events:none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .slide.active{
+      opacity:1;
+      transform: translateX(0);
+      pointer-events:auto;
+    }
+
+    /* Subtle chrome */
+    .top-bar, .bottom-bar{
+      position:absolute; left:0; right:0; height:6px;
+    }
+    .top-bar{ top:0; background:var(--primary); opacity:.9 }
+    .bottom-bar{ bottom:0; background:var(--secondary); opacity:.9 }
+
+    /* Section pill/tag */
+    .pill{
+      display:inline-block;
+      background:var(--primary);
+      color:#fff;
+      font-weight:700;
+      font-size:var(--small-size);
+      padding:.35em .8em;
+      border-radius:999px;
+      letter-spacing:.08em;
+    }
+
+    h1{
+      font-size:var(--title-size);
+      margin:0;
+      color:var(--dark);
+      line-height:1.12;
+      letter-spacing:.2px;
+    }
+    h2{
+      font-size:var(--h2-size);
+      margin:.2em 0 .5em;
+      color:var(--primary);
+      font-weight:700;
+    }
+    p, li{
+      font-size:var(--body-size);
+      line-height:1.5;
+      margin:0 0 .55em;
+    }
+    ul{ padding-left:1.1em; margin:0 }
+
+    .muted{ color:var(--mid) }
+    .italic{ font-style:italic }
+    .hairline{ border-top:1px solid var(--line) }
+
+    /* Content helpers */
+    .two-col{
+      display:grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: clamp(16px, 3vw, 36px);
+      align-items:start;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: clamp(12px, 2.2vw, 24px);
+    }
+    .grid-4{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: clamp(12px, 2.2vw, 20px);
+    }
+    .card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding: clamp(12px, 2vw, 18px);
+      box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .quote{
+      font-size:var(--body-size);
+      font-style:italic;
+      border-left:4px solid var(--secondary);
+      padding-left:12px;
+    }
+    .caption{ font-size:var(--small-size); color:var(--mid) }
+
+    /* Photo / image blocks */
+    .photo, .img-card{
+      position:relative;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      min-height:180px;
+      overflow:hidden;
+    }
+    .img-card::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        linear-gradient(180deg, rgba(18,59,93,.25), rgba(18,59,93,.55)),
+        url('assets/city.jpg') center/cover no-repeat;
+      filter: grayscale(10%);
+    }
+    .img-card .label{
+      position:absolute; left:12px; bottom:12px;
+      background:rgba(255,255,255,.9);
+      padding:6px 10px; border-radius:8px; border:1px solid var(--line);
+      font-weight:600; color:var(--primary); font-size:var(--small-size);
+    }
+    .photo .placeholder{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--mid); font-size:var(--small-size);
+      background:
+        linear-gradient(135deg, rgba(18,59,93,.05), rgba(15,139,141,.04));
+    }
+
+    /* Icon rows */
+    .icon-row{
+      display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:14px; margin-top:10px;
+    }
+    .icon-item{
+      display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--line);
+      border-radius:10px; padding:10px 12px;
+    }
+    .icon{
+      width:28px; height:28px; flex:0 0 28px;
+      border-radius:50%;
+      background:var(--light);
+      display:grid; place-items:center;
+      border:1px solid var(--line);
+    }
+    .icon svg{ width:16px; height:16px; stroke:var(--primary) }
+
+    /* Diagram: 2x2 Matrix */
+    .matrix{
+      display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+      background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px;
+    }
+    .matrix .cell{
+      border:1px dashed #DAE0E6; border-radius:10px; padding:12px; min-height:88px;
+      display:flex; align-items:center; justify-content:center; text-align:center;
+      color:var(--mid);
+    }
+    .matrix .axis{
+      display:flex; justify-content:space-between; margin-top:6px; color:var(--mid); font-size:var(--small-size);
+    }
+
+    /* Diagram: Process Flow (SVG arrows) */
+    .flow{
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    }
+    .flow .step{
+      flex: 1 1 180px;
+      background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px;
+    }
+    .flow .n{
+      display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%;
+      background:var(--primary); color:#fff; font-weight:700; margin-right:8px;
+      font-size:var(--small-size);
+    }
+    .arrow{
+      width:26px; height:26px; flex:0 0 26px; opacity:.6;
+    }
+
+    /* Services grid w/ icons */
+    .svc{
+      display:flex; gap:12px; align-items:flex-start;
+    }
+    .svc .svc-ico{
+      width:34px; height:34px; border-radius:8px; border:1px solid var(--line);
+      display:grid; place-items:center; background:#fff;
+    }
+    .svc .svc-ico svg{ width:18px; height:18px; stroke:var(--primary) }
+
+    /* KPI strip */
+    .kpis{
+      display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; margin-top:12px;
+    }
+    .kpi{
+      background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .kpi .num{ font-size: clamp(18px, 2.5vw, 28px); font-weight:800; color:var(--primary) }
+    .kpi .desc{ color:var(--mid) }
+
+    /* Logos */
+    .logos{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: clamp(10px, 1.4vw, 18px);
+    }
+    .logo{
+      background:#fff; border:1px solid var(--line); border-radius:10px;
+      min-height:48px; display:flex; align-items:center; justify-content:center;
+      color:var(--mid); font-size:var(--small-size);
+      filter: grayscale(100%); opacity:.85; transition: filter .2s ease, opacity .2s ease;
+    }
+    .logo:hover{ filter:none; opacity:1 }
+
+    /* Tiers table (compact) */
+    .tiers{
+      width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    }
+    .tiers th, .tiers td{ padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:var(--body-size) }
+    .tiers th{ background:#F9FAFB; color:var(--primary) }
+    .tiers tr:last-child td{ border-bottom:0 }
+    .check{ color:var(--secondary); font-weight:700 }
+
+    /* Nav controls */
+    .nav{
+      position:absolute; inset:auto var(--slide-padding) var(--slide-padding) var(--slide-padding);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      pointer-events:none;
+    }
+    .nav .left, .nav .right{ display:flex; gap:8px; pointer-events:auto; align-items:center }
+    .btn{
+      appearance:none; border:1px solid var(--line); background:#fff; color:var(--dark);
+      padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .btn:active{ transform: translateY(1px) }
+    .progress{ color:var(--mid); font-weight:700 }
+
+    /* Print (each slide becomes a page) */
+    @media print {
+      @page { size: 1920px 1080px; margin: 0; }
+      body{ overflow:visible }
+      .deck{ height:auto }
+      .slide{
+        position:relative; page-break-after:always; opacity:1 !important; transform:none !important;
+        height:1080px; width:1920px;
+      }
+      .nav{ display:none }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck" aria-live="polite">
+    <div class="top-bar"></div>
+    <div class="bottom-bar"></div>
+
+    <!-- Slide 1 -->
+    <section class="slide active" data-title="The Landscape Today" aria-label="Slide 1">
+      <div><span class="pill">Context</span></div>
+      <h1>Thai Businesses Are at a Crossroads</h1>
+      <div class="two-col">
+        <div>
+          <ul>
+            <li>Growing global competition</li>
+            <li>Rising pressure from digital transformation</li>
+            <li>Family businesses facing succession risks</li>
+            <li>SMEs struggling with capital structure, governance, and strategy</li>
+            <li>Unclear path to IPO or scalability for most businesses</li>
+          </ul>
+          <p class="muted italic" id="slide1-stat">“85% of Thai SMEs cite ‘lack of strategic direction’ as their top barrier to growth.” – Ministry of Industry, 2024</p>
+          <div class="icon-row">
+            <div class="icon-item">
+              <span class="icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M12 4v16" stroke-width="2"/></svg>
+              </span>
+              <span class="caption">Competition</span>
+            </div>
+            <div class="icon-item">
+              <span class="icon">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" stroke-width="2"/><rect x="13" y="13" width="7" height="7" stroke-width="2"/></svg>
+              </span>
+              <span class="caption">Digital</span>
+            </div>
+            <div class="icon-item">
+              <span class="icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 10l6-6 6 6M6 14l6 6 6-6" stroke-width="2"/></svg>
+              </span>
+              <span class="caption">Succession</span>
+            </div>
+            <div class="icon-item">
+              <span class="icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h18M3 6h12M3 18h12" stroke-width="2"/></svg>
+              </span>
+              <span class="caption">Governance</span>
+            </div>
+            <div class="icon-item">
+              <span class="icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 18L10 6l4 6 6-2" stroke-width="2"/></svg>
+              </span>
+              <span class="caption">Scalability</span>
+            </div>
+          </div>
+        </div>
+        <div class="img-card">
+          <div class="label">Cityscape & Digital Matrix (replaceable photo)</div>
+          <div class="photo">
+            <div class="placeholder">Place a professional city/business photo at assets/city.jpg</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide" data-title="Why We Exist — The McVisor Story" aria-label="Slide 2">
+      <div><span class="pill">Our Story</span></div>
+      <h1>Strategy with Soul: Why McVisor Exists</h1>
+      <div class="two-col">
+        <div class="card">
+          <p class="quote">“I founded McVisor not just to consult — but to elevate the Thai business landscape. We exist to bring clarity, execution, and sustainable transformation to businesses that aspire to grow right.” — <strong id="founderName">[Founder Name]</strong>, Founder & Managing Partner</p>
+        </div>
+        <div class="photo" style="min-height:220px">
+          <div class="placeholder">Founder Portrait (assets/founder.jpg)</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <h2>Vision</h2>
+          <p>To shape a competitive, modern, and sustainable Thai business sector ready for global growth.</p>
+        </div>
+        <div>
+          <h2>Mission</h2>
+          <p>Deliver practical, tailored advisory services with measurable outcomes.</p>
+        </div>
+        <div>
+          <h2>Core Values</h2>
+          <ul>
+            <li>Integrity</li>
+            <li>Impact</li>
+            <li>Innovation</li>
+            <li>Partnership</li>
+          </ul>
+        </div>
+      </div>
+      <div class="hairline" style="margin-top:6px; padding-top:10px">
+        <div class="flow" aria-label="Company storyline">
+          <div class="step"><span class="n">1</span><strong>Origins</strong><br><span class="caption">Founded to raise the bar</span></div>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-4-4l4 4-4 4" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="step"><span class="n">2</span><strong>Capabilities</strong><br><span class="caption">Strategy to execution</span></div>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-4-4l4 4-4 4" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="step"><span class="n">3</span><strong>Results</strong><br><span class="caption">Measurable outcomes</span></div>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-4-4l4 4-4 4" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="step"><span class="n">4</span><strong>Scale</strong><br><span class="caption">Long-term partners</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide" data-title="Our People, Your Advantage" aria-label="Slide 3">
+      <div><span class="pill">Team</span></div>
+      <h1>The Team Behind the Strategy</h1>
+      <div>
+        <p>Our people are not junior analysts — we are senior advisors with 15–25 years of experience across industries.</p>
+        <ul>
+          <li>Former Big 4 consultants, CFOs, and transformation leaders</li>
+          <li>Cross-industry knowledge: manufacturing, finance, healthcare, retail</li>
+          <li>Hands-on experience with M&A, IPO, and restructuring</li>
+          <li>Passionate about uplifting Thai businesses with world-class strategy</li>
+        </ul>
+      </div>
+      <div class="grid-3">
+        <div class="photo" style="min-height:180px"><div class="placeholder">Headshot A<br/>Role / Credentials</div></div>
+        <div class="photo" style="min-height:180px"><div class="placeholder">Headshot B<br/>Role / Credentials</div></div>
+        <div class="photo" style="min-height:180px"><div class="placeholder">Headshot C<br/>Role / Credentials</div></div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide" data-title="Meet the Founder" aria-label="Slide 4">
+      <div><span class="pill">Founder</span></div>
+      <h1><span id="yourName">[Your Name]</span> — A Mission to Upgrade Thai Business</h1>
+      <div class="two-col">
+        <div>
+          <ul>
+            <li>Founder & Managing Partner</li>
+            <li>20+ years in management consulting</li>
+            <li>Former [Position] at [Big 4 Firm / Notable Company]</li>
+            <li>Advised 50+ SMEs, corporates, and family businesses</li>
+            <li>IPO advisor, digital transformation lead, speaker, mentor</li>
+          </ul>
+          <p class="quote">“I believe strategy should be actionable, grounded, and lead to real business value. McVisor exists to be the bridge between vision and execution.”</p>
+        </div>
+        <div class="photo" style="min-height:320px"><div class="placeholder">Founder Photo (portrait)</div></div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide" data-title="What We Do" aria-label="Slide 5">
+      <div><span class="pill">Services</span></div>
+      <h1>Smart Solutions, Tailored for Your Business</h1>
+      <div class="grid-3">
+        <div class="card svc">
+          <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M12 4v16" stroke-width="2"/></svg></span>
+          <div><strong>Strategic Planning</strong><br><span class="caption">Clarity on direction & execution</span></div>
+        </div>
+        <div class="card svc">
+          <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5l8-2 8 2v14l-8 2-8-2z" stroke-width="2"/></svg></span>
+          <div><strong>Financial Restructuring</strong><br><span class="caption">Capital, working capital, IPO readiness</span></div>
+        </div>
+        <div class="card svc">
+          <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16l5-6 4 4 7-8" stroke-width="2"/></svg></span>
+          <div><strong>Operational Optimization</strong><br><span class="caption">Reduce waste, improve speed</span></div>
+        </div>
+        <div class="card svc">
+          <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke-width="2"/><path d="M3 9h18" stroke-width="2"/></svg></span>
+          <div><strong>Digital Transformation</strong><br><span class="caption">Roadmap to implementation</span></div>
+        </div>
+        <div class="card svc">
+          <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M6 8l6-4 6 4v8l-6 4-6-4V8z" stroke-width="2"/></svg></span>
+          <div><strong>Succession & Governance</strong><br><span class="caption">Preparing family businesses</span></div>
+        </div>
+        <div class="card">
+          <div class="matrix" aria-label="Pain points vs Solutions">
+            <div class="cell">Capital Structure</div>
+            <div class="cell">Governance</div>
+            <div class="cell">Execution Gaps</div>
+            <div class="cell">IPO Readiness</div>
+          </div>
+          <div class="axis"><span>Pain Points</span><span>Tailored Solutions</span></div>
+        </div>
+      </div>
+      <p class="muted">Every solution is designed to be practical, customized, and results-driven.</p>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide" data-title="Our Impact, In Their Words" aria-label="Slide 6">
+      <div><span class="pill">Impact</span></div>
+      <h1>We Don’t Just Advise — We Deliver</h1>
+      <div class="grid-3">
+        <div class="card">
+          <h2>IPO Readiness for XYZ Co.</h2>
+          <p class="italic">“McVisor helped us become investment-ready in just 18 months.” – CEO, XYZ Co.</p>
+          <p style="color:var(--secondary); font-weight:700">Result: IPO success, valuation increased 2.5x</p>
+        </div>
+        <div class="card">
+          <h2>Cost Optimization for ABC Ltd.</h2>
+          <p class="italic">“They cut through complexity and helped us save THB 12M annually.” – CFO, ABC Ltd.</p>
+          <p style="color:var(--secondary); font-weight:700">Result: -28% in OPEX, leaner processes</p>
+        </div>
+        <div class="card">
+          <h2>Family Succession Planning</h2>
+          <p class="italic">“McVisor brought clarity to an emotionally complex succession process.” – Owner, FamilyBiz Co.</p>
+          <p style="color:var(--secondary); font-weight:700">Result: Clear governance and succession roadmap</p>
+        </div>
+      </div>
+      <div class="kpis" role="group" aria-label="Outcome KPIs">
+        <div class="kpi"><div class="num">18 mo</div><div class="desc">Typical IPO prep window</div></div>
+        <div class="kpi"><div class="num">2.5×</div><div class="desc">Valuation uplift (case)</div></div>
+        <div class="kpi"><div class="num">THB 12M</div><div class="desc">Annual OPEX savings</div></div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide" data-title="How We Work" aria-label="Slide 7">
+      <div><span class="pill">Methodology</span></div>
+      <h1>Our Advisory Methodology: From Clarity to Execution</h1>
+      <div class="flow">
+        <div class="step"><span class="n">1</span><strong>Diagnose</strong><br><span class="caption">Assessment, interviews</span></div>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-4-4l4 4-4 4" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="step"><span class="n">2</span><strong>Design</strong><br><span class="caption">Roadmap & financial models</span></div>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-4-4l4 4-4 4" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="step"><span class="n">3</span><strong>Deliver</strong><br><span class="caption">Hands-on execution</span></div>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-4-4l4 4-4 4" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="step"><span class="n">4</span><strong>Develop</strong><br><span class="caption">Upskill & embed</span></div>
+      </div>
+      <p style="margin-top:10px">We don’t stop at recommendations — we co-create results with your team.</p>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide" data-title="Who We Work With" aria-label="Slide 8">
+      <div><span class="pill">Clients & Partners</span></div>
+      <h1>Trusted by Ambitious Businesses</h1>
+      <div class="two-col">
+        <div>
+          <h2>Clients</h2>
+          <ul>
+            <li>ThaiTech Co.</li>
+            <li>FinSmart</li>
+            <li>RetailX</li>
+            <li>ABC Manufacturing</li>
+            <li>FamilyBiz Group</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Partners</h2>
+          <ul>
+            <li>Legal and accounting firms</li>
+            <li>Universities and accelerators</li>
+            <li>Tech solution providers</li>
+          </ul>
+        </div>
+      </div>
+      <div class="logos" style="margin-top:12px">
+        <div class="logo">Logo</div><div class="logo">Logo</div><div class="logo">Logo</div><div class="logo">Logo</div><div class="logo">Logo</div>
+        <div class="logo">Logo</div><div class="logo">Logo</div><div class="logo">Logo</div><div class="logo">Logo</div><div class="logo">Logo</div>
+      </div>
+      <p class="caption" style="margin-top:8px">Replace with your client/partner logos (use grayscale for a refined look).</p>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide" data-title="How We Engage" aria-label="Slide 9">
+      <div><span class="pill">Engagement</span></div>
+      <h1>Flexible, Transparent, Outcome-Focused Engagement</h1>
+      <div class="two-col">
+        <div>
+          <h2>Typical Terms</h2>
+          <ul>
+            <li>Phase 1: Diagnostic (2–4 weeks, fixed fee)</li>
+            <li>Phase 2: Advisory & Execution (monthly retainer or milestone-based)</li>
+            <li>Confidentiality guaranteed through NDA</li>
+            <li>Customizable scope to fit business size and need</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Service Tiers</h2>
+          <table class="tiers" aria-label="Service tiers">
+            <thead>
+              <tr><th>Features</th><th>Basic</th><th>Growth</th><th>Full Strategy</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Diagnostic</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+              <tr><td>Roadmap & Models</td><td></td><td class="check">✓</td><td class="check">✓</td></tr>
+              <tr><td>Execution Support</td><td></td><td class="check">✓</td><td class="check">✓</td></tr>
+              <tr><td>Board Advisory</td><td></td><td></td><td class="check">✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <span class="pill" style="background:var(--secondary)">Discover</span>
+        <span class="pill" style="background:var(--secondary)">Decide</span>
+        <span class="pill" style="background:var(--secondary)">Deliver</span>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide" data-title="Let’s Get Started" aria-label="Slide 10">
+      <div><span class="pill">Get Started</span></div>
+      <h1>Your Strategic Advantage Starts Here</h1>
+      <div class="two-col">
+        <div>
+          <ul>
+            <li>Schedule a free 30-minute consultation</li>
+            <li>Get a preliminary business health scan</li>
+            <li>Understand how McVisor can help your specific challenges</li>
+          </ul>
+          <p>
+            <strong id="contactName">[Your Name]</strong><br/>
+            📧 <span id="contactEmail">your.email@mcvisor.com</span><br/>
+            📞 <span id="contactPhone">+66 XXX XXX XXX</span><br/>
+            🌐 <span id="contactWeb">www.mcvisor.com</span>
+          </p>
+          <p style="font-weight:800; color:var(--primary)">Let’s build something meaningful — together.</p>
+        </div>
+        <div class="photo" style="min-height:240px">
+          <div class="placeholder">QR Code (Schedule link) — replace with <img src="assets/qr.png" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <div class="nav" aria-hidden="false">
+      <div class="left">
+        <button class="btn" id="prevBtn" aria-label="Previous slide">← Prev</button>
+        <button class="btn" id="nextBtn" aria-label="Next slide">Next →</button>
+      </div>
+      <div class="right">
+        <span class="progress" id="progress">1 / 10</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple deck logic
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progress = document.getElementById('progress');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let idx = 0;
+    function show(i){
+      idx = Math.max(0, Math.min(slides.length-1, i));
+      slides.forEach((s, n) => s.classList.toggle('active', n === idx));
+      progress.textContent = (idx+1) + ' / ' + slides.length;
+      history.replaceState(null, '', '#'+(idx+1));
+    }
+    function next(){ show(idx+1) }
+    function prev(){ show(idx-1) }
+
+    prevBtn.addEventListener('click', prev);
+    nextBtn.addEventListener('click', next);
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') next();
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') prev();
+    });
+    document.getElementById('deck').addEventListener('click', (e)=>{
+      const isButton = e.target.closest('.btn');
+      const isInteractive = e.target.closest('.card, .photo, .svc-ico, .pill, a, table');
+      if (!isButton && !isInteractive) next();
+    });
+
+    // Deep link support (#1..#10)
+    const hash = location.hash.replace('#','');
+    if (hash && !Number.isNaN(+hash)) show(+hash-1);
+
+    // Personalization (edit values here)
+    const CONFIG = {
+      SHOW_STAT: true,
+      FOUNDER_NAME: 'Founder Name',
+      YOUR_NAME: 'Your Name',
+      EMAIL: 'your.email@mcvisor.com',
+      PHONE: '+66 XXX XXX XXX',
+      WEBSITE: 'www.mcvisor.com'
+    };
+
+    (function applyConfig(){
+      const founder = document.getElementById('founderName');
+      const yourName = document.getElementById('yourName');
+      const s1 = document.getElementById('slide1-stat');
+      const cName = document.getElementById('contactName');
+      const cEmail = document.getElementById('contactEmail');
+      const cPhone = document.getElementById('contactPhone');
+      const cWeb = document.getElementById('contactWeb');
+
+      if (founder) founder.textContent = CONFIG.FOUNDER_NAME;
+      if (yourName) yourName.textContent = CONFIG.YOUR_NAME;
+      if (cName) cName.textContent = CONFIG.YOUR_NAME;
+      if (cEmail) cEmail.textContent = CONFIG.EMAIL;
+      if (cPhone) cPhone.textContent = CONFIG.PHONE;
+      if (cWeb) cWeb.textContent = CONFIG.WEBSITE;
+      if (!CONFIG.SHOW_STAT && s1) s1.style.display = 'none';
+    })();
+  </script>
+  <!--
+    Notes:
+    - Replace image placeholders by adding files under mcvisor-deck/assets/
+      * Slide 1 hero: assets/city.jpg
+      * Slide 2 founder portrait: assets/founder.jpg
+      * Slide 10 QR: assets/qr.png
+      * Client logos: replace each .logo block with <img src="assets/client1.png" class="logo" alt="Client 1" style="object-fit:contain; padding:6px; background:#fff; border:1px solid var(--line); border-radius:10px;" />
+    - Export to PDF: File → Print (Cmd/Ctrl+P), enable Background graphics, Save as PDF (1920×1080 pages).
+  -->
+</body>
+</html>
